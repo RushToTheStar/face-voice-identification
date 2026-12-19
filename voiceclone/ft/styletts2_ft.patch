@@ -1,0 +1,66 @@
+diff --git a/meldataset.py b/meldataset.py
+index afc5acc..ef9685b 100644
+--- a/meldataset.py
++++ b/meldataset.py
+@@ -28,9 +28,12 @@ _letters_ipa = "ɑɐɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜ
+ # Export all symbols:
+ symbols = [_pad] + list(_punctuation) + list(_letters) + list(_letters_ipa)
+ 
++import yaml as _y
++_V = _y.safe_load(open('ft/config_ft.yml', encoding='utf-8'))['model_params']
+ dicts = {}
+-for i in range(len((symbols))):
+-    dicts[symbols[i]] = i
++for i, c in enumerate(_V['vocab']):
++    dicts[c] = i
++dicts = {c: i for c, i in dicts.items() if i < _V['n_token']}  # same as StyleTTS2Tokenizer, unknown chars dropped
+ 
+ class TextCleaner:
+     def __init__(self, dummy=None):
+@@ -41,7 +44,7 @@ class TextCleaner:
+             try:
+                 indexes.append(self.word_index_dictionary[char])
+             except KeyError:
+-                print(text)
++                pass
+         return indexes
+ 
+ np.random.seed(1)
+diff --git a/train_finetune.py b/train_finetune.py
+index 3c65074..910d497 100644
+--- a/train_finetune.py
++++ b/train_finetune.py
+@@ -13,7 +13,13 @@ import click
+ import shutil
+ import warnings
+ warnings.simplefilter('ignore')
+-from torch.utils.tensorboard import SummaryWriter
++class SummaryWriter:  # minimal replacement for tensorboard: log scalars to a tsv
++    def __init__(self, d):
++        import os; os.makedirs(d, exist_ok=True); self.f = open(d + '/scalars.tsv', 'a')
++    def add_scalar(self, k, v, it):
++        self.f.write(f"{it}\t{k}\t{float(v)}\n"); self.f.flush()
++    def add_figure(self, *a, **k): pass
++    def add_audio(self, *a, **k): pass
+ 
+ from meldataset import build_dataloader
+ 
+@@ -210,6 +216,7 @@ def main(config_path):
+     if load_pretrained:
+         model, optimizer, start_epoch, iters = load_checkpoint(model,  optimizer, config['pretrained_model'],
+                                     load_only_params=config.get('load_only_params', True))
++        if not config.get('load_only_params', True): start_epoch += 1  # resume: saved epoch already finished
+         
+     n_down = model.text_aligner.n_down
+ 
+@@ -681,6 +688,10 @@ def main(config_path):
+         writer.add_scalar('eval/F0_loss', loss_f / iters_test, epoch + 1)
+         
+         
++        # every epoch: overwrite latest.pth so an interruption loses at most one epoch
++        torch.save({'net': {key: model[key].state_dict() for key in model}, 'optimizer': optimizer.state_dict(),
++                    'iters': iters, 'epoch': epoch}, osp.join(log_dir, 'latest_tmp.pth'))
++        __import__('os').replace(osp.join(log_dir, 'latest_tmp.pth'), osp.join(log_dir, 'latest.pth'))
+         if (epoch + 1) % save_freq == 0 :
+             if (loss_test / iters_test) < best_loss:
+                 best_loss = loss_test / iters_test

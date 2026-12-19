@@ -1,0 +1,5 @@
+# StyleTTS 2 (inference): pip install --target voiceclone/st2lib -r requirements/styletts2_target.txt; запуск з PYTHONPATH=st2lib:shim поверх main.txt.
+einops==0.8.2
+einops-exts==0.0.4
+munch==4.0.0
+styletts2-inference @ git+https://github.com/patriotyk/styletts2-inference@209352700cf703a05ff94501290095dd9072fd5f

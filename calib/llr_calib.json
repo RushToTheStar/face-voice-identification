@@ -1,0 +1,66 @@
+{
+  "note": "LLR = a*cos + b per probe condition (enrolment clean/full); fused = sum over present modalities",
+  "source": "results/calib_emb.npz",
+  "conditions": {
+    "face_clean": {
+      "a": 12.769599884529628,
+      "b": -2.403108369342351,
+      "n_genuine": 240,
+      "n_impostor": 6080,
+      "genuine_llr_median": 6.484502068889108,
+      "impostor_llr_median": -2.329518332250638,
+      "impostor_llr_max": 1.0723807843727111,
+      "cllr": 0.27467798636239704
+    },
+    "face_lr12": {
+      "a": 17.654640222853537,
+      "b": -2.3759703462545074,
+      "n_genuine": 240,
+      "n_impostor": 6080,
+      "genuine_llr_median": 4.998071787800324,
+      "impostor_llr_median": -2.2786501746729106,
+      "impostor_llr_max": 2.399498366145604,
+      "cllr": 0.33045055748319946
+    },
+    "face_lr8": {
+      "a": 21.809258539918442,
+      "b": -1.925992069942653,
+      "n_genuine": 240,
+      "n_impostor": 6080,
+      "genuine_llr_median": 3.0286660859270738,
+      "impostor_llr_median": -1.8318150188365094,
+      "impostor_llr_max": 3.8878365622620277,
+      "cllr": 0.461336374003272
+    },
+    "voice_full": {
+      "a": 41.16804493754084,
+      "b": -11.008910406833072,
+      "n_genuine": 240,
+      "n_impostor": 6080,
+      "genuine_llr_median": 10.852727005291008,
+      "impostor_llr_median": -9.972931202175372,
+      "impostor_llr_max": 7.639360398121825,
+      "cllr": 0.04300979653965722
+    },
+    "voice_2s": {
+      "a": 27.326990156851288,
+      "b": -5.365908113873793,
+      "n_genuine": 240,
+      "n_impostor": 6080,
+      "genuine_llr_median": 6.2316421246737175,
+      "impostor_llr_median": -4.911047376393726,
+      "impostor_llr_max": 6.095732941518255,
+      "cllr": 0.15346344619952587
+    },
+    "voice_1s": {
+      "a": 25.494726752695456,
+      "b": -3.551327036529777,
+      "n_genuine": 240,
+      "n_impostor": 6080,
+      "genuine_llr_median": 4.225975757831153,
+      "impostor_llr_median": -3.2258763163803845,
+      "impostor_llr_max": 6.112583282438086,
+      "cllr": 0.2989066969010675
+    }
+  }
+}
